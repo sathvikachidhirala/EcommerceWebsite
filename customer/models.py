@@ -1,6 +1,6 @@
 from django.db import models
 from admins.models import Users
-
+from employee.models import Product
 
 class Customer(models.Model):
     customer_id = models.AutoField(primary_key=True)
@@ -20,3 +20,43 @@ class Customer(models.Model):
 
     def __str__(self):
         return self.user.name
+    
+class Cart(models.Model):
+    cart_id = models.AutoField(primary_key=True)
+
+    customer = models.OneToOneField(
+        Customer,
+        on_delete=models.CASCADE,
+        db_column='customer_id'
+    )
+
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "cart"
+
+    def __str__(self):
+        return self.customer.user.name
+    
+class CartItem(models.Model):
+    cart_item_id = models.AutoField(primary_key=True)
+
+    cart = models.ForeignKey(
+        Cart,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        db_column='product_id'
+    )
+
+    quantity = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        db_table = "cart_items"
+
+    def __str__(self):
+        return f"{self.product.product_name} ({self.quantity})"

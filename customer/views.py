@@ -5,8 +5,8 @@ from django.shortcuts import get_object_or_404
 from admins.models import Users
 from .models import Customer,Cart, CartItem
 from employee.models import Product
-from .models import Order, OrderItem
-
+from customer.models import Order, OrderItem
+from customer.models import Order
 def customer_register(request):
 
     if request.method == "POST":

@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.hashers import check_password,make_password
 from employee.models import Employee, Category, Product
 from django.shortcuts import get_object_or_404
+from customer.models import Order
 
 def login(request):
 
@@ -360,3 +361,20 @@ def delete_product(request, product_id):
     messages.success(request, "Product Deleted Successfully")
 
     return redirect("view_products")
+
+def view_orders(request):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    orders = Order.objects.select_related(
+        "customer__user"
+    ).all().order_by("-order_date")
+
+    return render(
+        request,
+        "orders/view_orders.html",
+        {
+            "orders": orders
+        }
+    )

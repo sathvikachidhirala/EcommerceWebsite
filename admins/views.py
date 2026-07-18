@@ -1,8 +1,11 @@
+from urllib import request
+
 from django.shortcuts import render, redirect
 from admins.models import Users
 from django.contrib import messages
 from django.contrib.auth.hashers import check_password,make_password
 from employee.models import Employee, Category, Product
+from django.shortcuts import get_object_or_404
 
 def login(request):
 
@@ -123,3 +126,121 @@ def view_employees(request):
             "employees": employees
         }
     )
+def edit_employee(request, employee_id):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    employee = Employee.objects.select_related("user").get(employee_id=employee_id)
+
+    if request.method == "POST":
+
+        employee.user.name = request.POST.get("name")
+        employee.user.email = request.POST.get("email")
+        employee.user.mobile = request.POST.get("mobile")
+
+        employee.designation = request.POST.get("designation")
+        employee.salary = request.POST.get("salary")
+        employee.address = request.POST.get("address")
+        employee.joining_date = request.POST.get("joining_date")
+
+        if request.FILES.get("employee_pic"):
+            employee.employee_pic = request.FILES.get("employee_pic")
+
+        employee.user.save()
+        employee.save()
+
+        messages.success(request, "Employee Updated Successfully")
+
+        return redirect("view_employees")
+
+    return render(
+        request,
+        "employees/edit_employee.html",
+        {
+            "employee": employee
+        }
+    )
+def add_category(request):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    if request.method == "POST":
+
+        category_name = request.POST["category_name"]
+        description = request.POST["description"]
+        status = request.POST["status"]
+        category_pic = request.FILES["category_pic"]
+
+        if Category.objects.filter(category_name=category_name).exists():
+            messages.error(request, "Category already exists")
+            return redirect("add_category")
+
+        Category.objects.create(
+            category_name=category_name,
+            description=description,
+            status=status,
+            category_pic=category_pic
+        )
+
+        messages.success(request, "Category Added Successfully")
+        return redirect("view_categories")
+
+    return render(request, "categories/add_category.html")
+
+
+def view_categories(request):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    categories = Category.objects.all()
+
+    return render(
+        request,
+        "categories/view_categories.html",
+        {"categories": categories}
+    )
+
+
+def edit_category(request, category_id):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    category = get_object_or_404(Category, category_id=category_id)
+
+    if request.method == "POST":
+
+        category.category_name = request.POST["category_name"]
+        category.description = request.POST["description"]
+        category.status = request.POST["status"]
+
+        if "category_pic" in request.FILES:
+            category.category_pic = request.FILES["category_pic"]
+
+        category.save()
+
+        messages.success(request, "Category Updated Successfully")
+        return redirect("view_categories")
+
+    return render(
+        request,
+        "categories/edit_category.html",
+        {"category": category}
+    )
+
+
+def delete_category(request, category_id):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    category = get_object_or_404(Category, category_id=category_id)
+
+    category.delete()
+
+    messages.success(request, "Category Deleted Successfully")
+
+    return redirect("view_categories")

@@ -58,7 +58,11 @@ ROOT_URLCONF = 'EcommerceWebsite.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            BASE_DIR / 'admins' / 'templates',
+            BASE_DIR / 'customer' / 'templates',
+            BASE_DIR / 'employee' / 'templates',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -70,8 +74,6 @@ TEMPLATES = [
         },
     },
 ]
-
-WSGI_APPLICATION = 'EcommerceWebsite.wsgi.application'
 
 
 # Database

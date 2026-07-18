@@ -22,17 +22,22 @@ class Employee(models.Model):
         return self.user.name
     
 class Category(models.Model):
+    STATUS_CHOICES = (
+        ("Active", "Active"),
+        ("Inactive", "Inactive"),
+    )
+
     category_id = models.AutoField(primary_key=True)
-    category_name = models.CharField(max_length=100)
-    description = models.CharField(max_length=200)
-    category_pic = models.ImageField(upload_to='categories/')
+    category_name = models.CharField(max_length=100, unique=True)
+    description = models.TextField()
+    category_pic = models.ImageField(upload_to="categories/")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="Active")
 
     class Meta:
         db_table = "categories"
 
     def __str__(self):
         return self.category_name
-    
 class Product(models.Model):
     STATUS_CHOICES = (
         ('Available', 'Available'),

@@ -36,7 +36,7 @@ def login(request):
         except Users.DoesNotExist:
             messages.error(request, "Invalid Username")
 
-    return render(request, "login.html")
+    return render(request, "admin_login.html")
 
 
 def home(request):
@@ -44,9 +44,7 @@ def home(request):
     if "user_id" not in request.session:
         return redirect("admin_login")
 
-    return render(request, "home.html")
-
-
+    return render(request, "admin_home.html")
 def logout(request):
 
     request.session.flush()

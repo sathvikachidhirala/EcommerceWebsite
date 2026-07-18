@@ -61,17 +61,23 @@
 </div>
 
         <!-- Products -->
-        <div class="col-lg-3 col-md-6">
-            <div class="card shadow h-100">
-                <div class="card-body text-center">
-                    <h4>Products</h4>
+<div class="card shadow h-100">
+    <div class="card-body text-center">
 
-                    <button class="btn btn-info w-100">
-                        Coming Next
-                    </button>
-                </div>
-            </div>
-        </div>
+        <h4>Products</h4>
+
+        <a href="{% url 'view_products' %}"
+           class="btn btn-primary w-100 mb-2">
+            View Products
+        </a>
+
+        <a href="{% url 'add_product' %}"
+           class="btn btn-success w-100">
+            Add Product
+        </a>
+
+    </div>
+</div>
 
         <!-- Orders -->
         <div class="col-lg-3 col-md-6">

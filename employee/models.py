@@ -39,9 +39,10 @@ class Category(models.Model):
     def __str__(self):
         return self.category_name
 class Product(models.Model):
+
     STATUS_CHOICES = (
-        ('Available', 'Available'),
-        ('Out of Stock', 'Out of Stock'),
+        ("Available", "Available"),
+        ("Out of Stock", "Out of Stock"),
     )
 
     product_id = models.AutoField(primary_key=True)
@@ -49,17 +50,28 @@ class Product(models.Model):
     category = models.ForeignKey(
         Category,
         on_delete=models.CASCADE,
-        db_column='category_id'
+        db_column="category_id"
     )
 
     product_name = models.CharField(max_length=100)
+
     description = models.TextField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    discount = models.IntegerField(default=0)
-    quantity = models.IntegerField()
+
     brand = models.CharField(max_length=100)
-    productimage = models.ImageField(upload_to='products/')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES)
+
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    discount = models.PositiveIntegerField(default=0)
+
+    quantity = models.PositiveIntegerField()
+
+    productimage = models.ImageField(upload_to="products/")
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="Available"
+    )
 
     class Meta:
         db_table = "products"

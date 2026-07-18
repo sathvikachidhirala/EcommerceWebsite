@@ -244,3 +244,121 @@ def delete_category(request, category_id):
     messages.success(request, "Category Deleted Successfully")
 
     return redirect("view_categories")
+# ===========================
+# PRODUCT CRUD
+# ===========================
+
+def add_product(request):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    categories = Category.objects.filter(status="Active")
+
+    if request.method == "POST":
+
+        category = Category.objects.get(category_id=request.POST["category"])
+
+        product_name = request.POST["product_name"]
+        description = request.POST["description"]
+        brand = request.POST["brand"]
+        price = request.POST["price"]
+        discount = request.POST["discount"]
+        quantity = request.POST["quantity"]
+        status = request.POST["status"]
+        productimage = request.FILES["productimage"]
+
+        if Product.objects.filter(product_name=product_name).exists():
+            messages.error(request, "Product already exists")
+            return redirect("add_product")
+
+        Product.objects.create(
+            category=category,
+            product_name=product_name,
+            description=description,
+            brand=brand,
+            price=price,
+            discount=discount,
+            quantity=quantity,
+            status=status,
+            productimage=productimage
+        )
+
+        messages.success(request, "Product Added Successfully")
+        return redirect("view_products")
+
+    return render(
+        request,
+        "products/add_product.html",
+        {"categories": categories}
+    )
+
+
+def view_products(request):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    products = Product.objects.select_related("category").all()
+
+    return render(
+        request,
+        "products/view_products.html",
+        {"products": products}
+    )
+
+
+def edit_product(request, product_id):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    product = get_object_or_404(Product, product_id=product_id)
+
+    categories = Category.objects.filter(status="Active")
+
+    if request.method == "POST":
+
+        product.category = Category.objects.get(
+            category_id=request.POST["category"]
+        )
+
+        product.product_name = request.POST["product_name"]
+        product.description = request.POST["description"]
+        product.brand = request.POST["brand"]
+        product.price = request.POST["price"]
+        product.discount = request.POST["discount"]
+        product.quantity = request.POST["quantity"]
+        product.status = request.POST["status"]
+
+        if "productimage" in request.FILES:
+            product.productimage = request.FILES["productimage"]
+
+        product.save()
+
+        messages.success(request, "Product Updated Successfully")
+
+        return redirect("view_products")
+
+    return render(
+        request,
+        "products/edit_product.html",
+        {
+            "product": product,
+            "categories": categories
+        }
+    )
+
+
+def delete_product(request, product_id):
+
+    if "user_id" not in request.session:
+        return redirect("admin_login")
+
+    product = get_object_or_404(Product, product_id=product_id)
+
+    product.delete()
+
+    messages.success(request, "Product Deleted Successfully")
+
+    return redirect("view_products")
